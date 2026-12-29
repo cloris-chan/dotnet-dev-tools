@@ -1,0 +1,177 @@
+{
+  "properties": {
+    "workspace": {"type":"string","minLength":1,"description":"Absolute directory"},
+    "solution": {"type":"string","minLength":1,"description":"Relative or absolute .sln/.slnx within workspace"},
+    "reload": {"type":"boolean"},
+    "workspaceId": {"type":"string","minLength":1,"description":"Defaults to the last started workspace. Pass explicitly when working in parallel."},
+    "details": {"type":"boolean"},
+    "cursor": {"type":"string","minLength":1,"description":"Snapshot cursor"},
+    "limit": {"type":"integer","minimum":1,"maximum":500},
+    "query": {"type":"string","minLength":1,"description":"Search text"},
+    "project": {"type":"string","minLength":1,"description":"Project name or relative .csproj path for ordinary SDK project trees."},
+    "pathPrefix": {"type":"string","minLength":1,"description":"Relative path prefix"},
+    "includeTests": {"type":"boolean"},
+    "includeContext": {"type":"boolean"},
+    "symbol": {"type":"string","minLength":1,"description":"Exact name, e.g. Namespace.Type.Method. Select a returned symbolId for overloads."},
+    "file": {"type":"string","minLength":1,"description":"Saved .cs file in workspace"},
+    "line": {"type":"integer","minimum":0,"maximum":2147483647},
+    "character": {"type":"integer","minimum":0,"maximum":2147483647},
+    "symbolId": {"type":"string","minLength":1,"description":"Opaque ID returned for this workspace revision."},
+    "enclosing": {"type":"boolean"},
+    "maxSeverity": {"type":"integer","minimum":1,"maximum":4},
+    "endLine": {"type":"integer","minimum":0,"maximum":2147483647},
+    "groupBy": {"type":"string","enum":["file","project","symbol"]},
+    "includeDeclaration": {"type":"boolean"},
+    "compact": {"type":"boolean","description":"Use short relative file/line/character records without URIs or symbol IDs."},
+    "direction": {"type":"string","enum":["supertypes","subtypes"]},
+    "newName": {"type":"string","minLength":1,"description":"Proposed identifier"},
+    "endCharacter": {"type":"integer","minimum":0,"maximum":2147483647},
+    "queries": {"type":"array","items":{"type":"object","properties":{"tool":{"type":"string","minLength":1,"description":"lsp_ tool name"},"arguments":{"type":"object","additionalProperties":true}},"required":["tool","arguments"],"additionalProperties":false},"maxItems":8}
+  },
+  "tools": [
+    {
+      "name": "lsp_start",
+      "description": "Start or reuse a trusted workspace. Poll lsp_status while starting or indexing. Build tooling can run.",
+      "mode": "control",
+      "fields": "workspace* solution reload"
+    },
+    {
+      "name": "lsp_status",
+      "description": "Show workspaces, indexing progress, version, project names reported by the server, warnings and queue depth.",
+      "mode": "read",
+      "fields": "workspaceId details"
+    },
+    {
+      "name": "lsp_stop",
+      "description": "Close only the specified (default current) workspace.",
+      "mode": "control",
+      "fields": "workspaceId"
+    },
+    {
+      "name": "lsp_page",
+      "description": "Read another page from nextCursor or a grouped result's cursor. Use originating workspaceId.",
+      "mode": "read",
+      "fields": "workspaceId cursor* limit"
+    },
+    {
+      "name": "lsp_workspace_symbols",
+      "description": "Search workspace by name. Returns symbolId values.",
+      "mode": "read",
+      "fields": "workspaceId query* limit project pathPrefix includeTests includeContext"
+    },
+    {
+      "name": "lsp_resolve_symbol",
+      "description": "Resolve an exact C# name into symbolId candidates. Overloads and partial declarations are returned separately.",
+      "mode": "read",
+      "fields": "workspaceId symbol* limit project pathPrefix includeTests includeContext"
+    },
+    {
+      "name": "lsp_document_symbols",
+      "description": "List declarations and qualified names in a file.",
+      "mode": "read",
+      "fields": "workspaceId file* limit"
+    },
+    {
+      "name": "lsp_read_symbol",
+      "description": "Read declaration source, or use enclosing=true for the caller at a position. Lines are zero-based.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit enclosing"
+    },
+    {
+      "name": "lsp_diagnostics",
+      "description": "Read file diagnostics.",
+      "mode": "read",
+      "fields": "workspaceId file* limit"
+    },
+    {
+      "name": "lsp_project_diagnostics",
+      "description": "Query workspace diagnostics, optionally filtered by project or path. Does not run a build.",
+      "mode": "read",
+      "fields": "workspaceId limit project pathPrefix includeTests includeContext maxSeverity"
+    },
+    {
+      "name": "lsp_semantic_tokens",
+      "description": "Decode semantic tokens for a line range.",
+      "mode": "read",
+      "fields": "workspaceId file* line endLine limit"
+    },
+    {
+      "name": "lsp_definition",
+      "description": "Find definitions. Use symbolId, symbol, or file + line + character.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy"
+    },
+    {
+      "name": "lsp_implementation",
+      "description": "Find every implementation declaration. Use symbolId, symbol, or file + line + character.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy"
+    },
+    {
+      "name": "lsp_find_implementations",
+      "description": "Group implementation locations by qualified declaration within their project. Use symbolId, symbol, or file + line + character.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy"
+    },
+    {
+      "name": "lsp_type_definition",
+      "description": "Find the type definition. Use symbolId, symbol, or file + line + character.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy"
+    },
+    {
+      "name": "lsp_callers",
+      "description": "Find callers and call sites. Use symbolId, symbol, or file + line + character.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy"
+    },
+    {
+      "name": "lsp_callees",
+      "description": "Find calls made by this method. Use symbolId, symbol, or file + line + character.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy"
+    },
+    {
+      "name": "lsp_references",
+      "description": "Find all references. Includes declaration by default. Follow nextCursor with lsp_page.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy includeDeclaration compact"
+    },
+    {
+      "name": "lsp_type_hierarchy",
+      "description": "Find direct base types or subtypes.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy direction*"
+    },
+    {
+      "name": "lsp_hover",
+      "description": "Read hover text and type information.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId"
+    },
+    {
+      "name": "lsp_signature_help",
+      "description": "Get overloads and active parameter at a call position.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId"
+    },
+    {
+      "name": "lsp_rename_preview",
+      "description": "Preview rename edits only. No file writes.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId limit project pathPrefix includeTests includeContext groupBy newName*"
+    },
+    {
+      "name": "lsp_code_actions",
+      "description": "List code actions at a position or range without applying edits or running commands.",
+      "mode": "read",
+      "fields": "workspaceId file line character symbol symbolId endLine endCharacter limit"
+    },
+    {
+      "name": "lsp_batch",
+      "description": "Run up to 8 read queries in one workspace. Each entry has tool and arguments. No lifecycle operations.",
+      "mode": "read",
+      "fields": "workspaceId queries*"
+    }
+  ]
+}

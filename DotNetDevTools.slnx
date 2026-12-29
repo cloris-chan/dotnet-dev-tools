@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/build/">
+    <Project Path="build/Build.csproj" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Bridge/">
+    <Project Path="src/Bridge/DotNetDevTools.csproj" />
+  </Folder>
+  <Folder Name="/src/Installer/">
+    <Project Path="src/Installer/DotNetDevTools.Installer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Integration/Integration.csproj" />
+  </Folder>
+  <Folder Name="/windows/">
+    <Project Path="windows/CodexSharpDbgHost.csproj" />
+  </Folder>
+</Solution>

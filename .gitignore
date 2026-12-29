@@ -1,0 +1,14 @@
+.vs/
+.idea/
+artifacts/
+bin/
+obj/
+*.user
+*.suo
+*.binlog
+*.pfx
+*.p12
+*.key
+.env
+.env.*
+plugins/dotnet-dev-tools/runtime/

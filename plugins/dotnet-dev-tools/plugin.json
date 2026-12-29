@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dotnet-dev-tools",
+  "version": "1.0.0",
+  "description": "Navigate C# solutions and debug CoreCLR applications on Windows x64 with local .NET tools.",
+  "repository": "https://github.com/cloris-chan/dotnet-dev-tools",
+  "license": "Apache-2.0",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": ".NET Dev Tools",
+        "shortDescription": ".NET debugging and C# analysis",
+        "longDescription": "Follow definitions, references and call hierarchies across C# projects. Inspect breakpoints, async stacks and variables in local CoreCLR applications. Requires Windows x64, .NET 11 SDK, csharp-ls and, for debugging, SharpDbg.Cli.",
+        "category": "Developer Tools",
+        "defaultPrompt": [
+          "Find the implementations and callers of a C# symbol in this solution.",
+          "Help me debug an async method and inspect its state after await."
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      }
+    }
+  },
+  "keywords": [
+    "dotnet",
+    "csharp",
+    "lsp",
+    "debugging",
+    "sharpdbg"
+  ],
+  "author": {
+    "name": "cloris-chan"
+  }
+}

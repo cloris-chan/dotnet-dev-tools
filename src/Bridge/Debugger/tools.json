@@ -1,0 +1,157 @@
+{
+  "properties": {
+    "sessionId": {"type":"string","minLength":1,"description":"Session ID returned by launch/attach."},
+    "elevated": {"type":"boolean","description":"Windows UAC for this session only. Omit to detect requireAdministrator on EXE launch. Attach defaults to normal. Explicit false blocks elevation."},
+    "workspace": {"type":"string","minLength":1,"description":"Absolute trusted workspace root."},
+    "justMyCode": {"type":"boolean"},
+    "waitForStop": {"type":"boolean"},
+    "timeoutMs": {"type":"integer","minimum":0,"maximum":45000},
+    "breakpoints": {"type":"array","items":{"type":"object","properties":{"file":{"type":"string","minLength":1,"description":"Absolute or workspace-relative saved .cs file."},"line":{"type":"integer","minimum":1,"maximum":2147483647},"column":{"type":"integer","minimum":1,"maximum":2147483647},"condition":{"type":"string","minLength":1,"description":"Optional C# expression. May run target code."},"hitCondition":{"type":"string","minLength":1,"description":"Hit count condition."},"logMessage":{"type":"string","minLength":1,"description":"Optional logpoint text."}},"required":["file","line"],"additionalProperties":false},"maxItems":60},
+    "exceptions": {"type":"array","items":{"type":"string","enum":["all","user-unhandled"]},"maxItems":2},
+    "program": {"type":"string","minLength":1,"description":"Built DLL or EXE"},
+    "args": {"type":"array","items":{"type":"string"},"maxItems":96},
+    "cwd": {"type":"string","minLength":1,"description":"Working directory inside workspace."},
+    "stopAtEntry": {"type":"boolean"},
+    "processId": {"type":"integer","minimum":1,"maximum":2147483647},
+    "file": {"type":"string","minLength":1,"description":"Absolute or workspace-relative saved .cs file."},
+    "breakpoints:replace": {"type":"array","items":{"type":"object","properties":{"line":{"type":"integer","minimum":1,"maximum":2147483647},"column":{"type":"integer","minimum":1,"maximum":2147483647},"condition":{"type":"string","minLength":1,"description":"Optional C# expression. May run target code."},"hitCondition":{"type":"string","minLength":1,"description":"Hit count condition."},"logMessage":{"type":"string","minLength":1,"description":"Optional logpoint text."}},"required":["line"],"additionalProperties":false},"maxItems":60},
+    "filters": {"type":"array","items":{"type":"string","enum":["all","user-unhandled"]},"maxItems":2},
+    "stopId": {"type":"string","minLength":1,"description":"Current stop token. Reacquire frame and variable IDs after every step."},
+    "threadId": {"type":"integer","minimum":1,"maximum":2147483647},
+    "singleThread": {"type":"boolean"},
+    "kind": {"type":"string","enum":["in","over","out"]},
+    "line": {"type":"integer","minimum":1,"maximum":2147483647},
+    "functionName": {"type":"string","minLength":1,"description":"Fully qualified C# method name"},
+    "condition": {"type":"string","minLength":1,"description":"Optional C# expression. May run target code."},
+    "hitCondition": {"type":"string","minLength":1,"description":"Hit count condition."},
+    "offset": {"type":"integer","minimum":0,"maximum":2147483647},
+    "limit": {"type":"integer","minimum":1,"maximum":80},
+    "context": {"type":"integer","minimum":0,"maximum":10},
+    "allThreads": {"type":"boolean"},
+    "threadLimit": {"type":"integer","minimum":1,"maximum":12},
+    "stackDepth": {"type":"integer","minimum":1,"maximum":20},
+    "context:snapshot": {"type":"integer","minimum":0,"maximum":3},
+    "count": {"type":"integer","minimum":1,"maximum":8},
+    "intervalMs": {"type":"integer","minimum":10,"maximum":2000},
+    "frameId": {"type":"integer","minimum":0,"maximum":2147483647},
+    "variablesReference": {"type":"integer","minimum":1,"maximum":2147483647},
+    "scopesOnly": {"type":"boolean"},
+    "expression": {"type":"string","minLength":1,"description":"C# expression"}
+  },
+  "tools": [
+    {
+      "name": "dbg_status",
+      "description": "Show adapter discovery and live sessions, or inspect one session and its current stopId.",
+      "mode": "read",
+      "fields": "sessionId"
+    },
+    {
+      "name": "dbg_launch",
+      "description": "Launch a trusted managed binary within workspace. EXEs with requireAdministrator trigger Windows UAC. Configure breakpoints before execution. Set waitForStop to await a stop.",
+      "mode": "control",
+      "fields": "elevated workspace* justMyCode waitForStop timeoutMs breakpoints exceptions program* args cwd stopAtEntry"
+    },
+    {
+      "name": "dbg_attach",
+      "description": "Attach to an explicitly authorized local CoreCLR PID. Confirm verified breakpoint status before driving the target.",
+      "mode": "control",
+      "fields": "elevated workspace* justMyCode waitForStop timeoutMs breakpoints exceptions processId*"
+    },
+    {
+      "name": "dbg_wait",
+      "description": "Wait for the next stop, exit or timeout. Does not resume or terminate.",
+      "mode": "read",
+      "fields": "sessionId* timeoutMs"
+    },
+    {
+      "name": "dbg_breakpoints",
+      "description": "Replace a single file's complete breakpoint set. Empty array clears the file. Conditions and logpoints may execute code.",
+      "mode": "control",
+      "fields": "sessionId* file* breakpoints:replace* timeoutMs"
+    },
+    {
+      "name": "dbg_exception_breakpoints",
+      "description": "Replace CLR exception filters. Empty array disables.",
+      "mode": "control",
+      "fields": "sessionId* filters*"
+    },
+    {
+      "name": "dbg_pause",
+      "description": "Pause a running target.",
+      "mode": "control",
+      "fields": "sessionId* timeoutMs"
+    },
+    {
+      "name": "dbg_continue",
+      "description": "Resume a stopped target. Supply timeoutMs to wait for another stop.",
+      "mode": "control",
+      "fields": "sessionId* stopId* threadId singleThread timeoutMs"
+    },
+    {
+      "name": "dbg_step",
+      "description": "Step one line. Async code can switch threads. Default resumes all threads.",
+      "mode": "control",
+      "fields": "sessionId* stopId* threadId kind* singleThread timeoutMs"
+    },
+    {
+      "name": "dbg_run_until",
+      "description": "Run to temporary file + line or functionName. Returns at any intervening stop and restores breakpoints.",
+      "mode": "control",
+      "fields": "sessionId* stopId* file line functionName condition hitCondition timeoutMs"
+    },
+    {
+      "name": "dbg_threads",
+      "description": "List threads at a stop.",
+      "mode": "read",
+      "fields": "sessionId* stopId* offset limit"
+    },
+    {
+      "name": "dbg_stack",
+      "description": "List frames with frameId and source. Optional saved source context for the top frame.",
+      "mode": "read",
+      "fields": "sessionId* stopId* threadId offset limit context"
+    },
+    {
+      "name": "dbg_snapshot",
+      "description": "Inspect stopped thread stacks without requesting variables or invoking evaluate.",
+      "mode": "read",
+      "fields": "sessionId* stopId* threadId allThreads threadLimit offset stackDepth context:snapshot"
+    },
+    {
+      "name": "dbg_capture_stacks",
+      "description": "Repeatedly pause and resume for bounded stack samples. Interrupts timing. Leaves unrelated stops paused.",
+      "mode": "control",
+      "fields": "sessionId* count intervalMs"
+    },
+    {
+      "name": "dbg_variables",
+      "description": "Inspect a frame or expand a variablesReference. May execute getters, ToString or DebuggerDisplay. scopesOnly lists handles.",
+      "mode": "control",
+      "fields": "sessionId* stopId* frameId variablesReference scopesOnly offset limit"
+    },
+    {
+      "name": "dbg_evaluate",
+      "description": "Explicitly evaluate a watch expression in the target. May execute code or mutate state.",
+      "mode": "destructive",
+      "fields": "sessionId* stopId* frameId* expression*"
+    },
+    {
+      "name": "dbg_exception_info",
+      "description": "Get CLR exception details at an exception stop. Formatting can invoke target code.",
+      "mode": "control",
+      "fields": "sessionId* stopId* threadId"
+    },
+    {
+      "name": "dbg_detach",
+      "description": "Disconnect and preserve the target process.",
+      "mode": "control",
+      "fields": "sessionId*"
+    },
+    {
+      "name": "dbg_terminate",
+      "description": "Terminate only a program launched by this server.",
+      "mode": "destructive",
+      "fields": "sessionId*"
+    }
+  ]
+}

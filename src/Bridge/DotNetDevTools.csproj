@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Navigation/tools.json" LogicalName="lsp.json" />
+    <EmbeddedResource Include="Debugger/tools.json" LogicalName="dbg.json" />
+  </ItemGroup>
+</Project>

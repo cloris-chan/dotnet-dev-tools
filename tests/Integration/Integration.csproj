@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../src/Directory.Build.props" />
+  <ItemGroup>
+    <Compile Include="../../src/Installer/RpcClient.cs" Link="RpcClient.cs" />
+  </ItemGroup>
+</Project>
